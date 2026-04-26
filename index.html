@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>打地鼠游戏</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="game-container" id="gameContainer">
+    <header class="game-header">
+      <h1>打地鼠游戏</h1>
+      <div class="game-info">
+        <div class="info-item">
+          <span class="label">倒计时:</span>
+          <span class="value" id="timer">60</span>
+          <span class="unit">秒</span>
+        </div>
+        <div class="info-item">
+          <span class="label">得分:</span>
+          <span class="value" id="score">0</span>
+        </div>
+        <div class="info-item">
+          <span class="label">连击:</span>
+          <span class="value" id="combo">0</span>
+        </div>
+        <div class="info-item">
+          <span class="label">最高分:</span>
+          <span class="value" id="highScore">0</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="game-main">
+      <div class="game-controls" id="gameControls">
+        <div class="control-section">
+          <h3>难度选择</h3>
+          <div class="difficulty-options">
+            <button class="difficulty-btn active" data-difficulty="easy">简单</button>
+            <button class="difficulty-btn" data-difficulty="normal">普通</button>
+            <button class="difficulty-btn" data-difficulty="hard">困难</button>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h3>网格大小</h3>
+          <div class="grid-options">
+            <button class="grid-btn active" data-grid="3">3×3</button>
+            <button class="grid-btn" data-grid="4">4×4</button>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h3>主题选择</h3>
+          <div class="theme-options">
+            <button class="theme-btn active" data-theme="grass">草地</button>
+            <button class="theme-btn" data-theme="halloween">万圣节</button>
+            <button class="theme-btn" data-theme="dark">暗夜</button>
+          </div>
+        </div>
+
+        <div class="game-actions">
+          <button class="action-btn primary" id="startBtn">开始游戏</button>
+          <button class="action-btn secondary" id="pauseBtn" disabled>暂停</button>
+          <button class="action-btn secondary" id="resetBtn">重置</button>
+        </div>
+      </div>
+
+      <div class="game-board" id="gameBoard"></div>
+    </main>
+
+    <footer class="game-footer">
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-icon mole"></div>
+          <span>普通地鼠 +10分</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-icon bomb"></div>
+          <span>炸弹地鼠 -5分</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-icon gold"></div>
+          <span>金地鼠 +30分</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="game-over-modal" id="gameOverModal">
+    <div class="modal-content">
+      <h2>游戏结束!</h2>
+      <div class="modal-info">
+        <p>最终得分: <span id="finalScore">0</span></p>
+        <p id="newHighScore" class="new-high-score">新纪录!</p>
+      </div>
+      <button class="action-btn primary" id="playAgainBtn">再玩一次</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

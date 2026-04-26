@@ -1,0 +1,642 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Arial', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.3s ease;
+}
+
+/* 草地主题（默认） */
+body.theme-grass {
+  background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 50%, #CDDC39 100%);
+}
+
+.theme-grass .game-container {
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+.theme-grass .game-header h1 {
+  color: #2E7D32;
+}
+
+.theme-grass .hole {
+  background: linear-gradient(to bottom, #8D6E63 0%, #5D4037 100%);
+  border: 4px solid #4E342E;
+}
+
+.theme-grass .mole-appear {
+  animation: molePopUpGrass 0.3s ease-out;
+}
+
+.theme-grass .mole-disappear {
+  animation: molePopDownGrass 0.3s ease-in;
+}
+
+@keyframes molePopUpGrass {
+  0% { transform: translateY(100%) scale(0.5); opacity: 0; }
+  50% { transform: translateY(-10%) scale(1.1); }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes molePopDownGrass {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(100%) scale(0.5); opacity: 0; }
+}
+
+/* 万圣节主题 */
+body.theme-halloween {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+}
+
+.theme-halloween .game-container {
+  background: rgba(30, 30, 50, 0.95);
+  box-shadow: 0 10px 40px rgba(255, 100, 0, 0.3);
+}
+
+.theme-halloween .game-header h1 {
+  color: #FF6B00;
+  text-shadow: 0 0 10px rgba(255, 107, 0, 0.5);
+}
+
+.theme-halloween .info-item .label,
+.theme-halloween .info-item .unit,
+.theme-halloween .control-section h3,
+.theme-halloween .legend-item span {
+  color: #E0E0E0;
+}
+
+.theme-halloween .info-item .value {
+  color: #FF6B00;
+}
+
+.theme-halloween .hole {
+  background: linear-gradient(to bottom, #3E2723 0%, #1B0000 100%);
+  border: 4px solid #4A148C;
+  box-shadow: 0 0 15px rgba(74, 20, 140, 0.5);
+}
+
+.theme-halloween .mole-appear {
+  animation: molePopUpHalloween 0.3s ease-out;
+}
+
+.theme-halloween .mole-disappear {
+  animation: molePopDownHalloween 0.3s ease-in;
+}
+
+@keyframes molePopUpHalloween {
+  0% { transform: translateY(100%) scale(0.5); opacity: 0; }
+  50% { transform: translateY(-10%) scale(1.1); }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes molePopDownHalloween {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(100%) scale(0.5); opacity: 0; }
+}
+
+.theme-halloween .difficulty-btn,
+.theme-halloween .grid-btn,
+.theme-halloween .theme-btn {
+  background: #2D2D44;
+  border-color: #FF6B00;
+  color: #E0E0E0;
+}
+
+.theme-halloween .difficulty-btn:hover,
+.theme-halloween .grid-btn:hover,
+.theme-halloween .theme-btn:hover {
+  background: #3D3D55;
+}
+
+.theme-halloween .difficulty-btn.active,
+.theme-halloween .grid-btn.active,
+.theme-halloween .theme-btn.active {
+  background: #FF6B00;
+  color: white;
+}
+
+/* 暗夜主题 */
+body.theme-dark {
+  background: linear-gradient(135deg, #000000 0%, #1a1a1a 50%, #2d2d2d 100%);
+}
+
+.theme-dark .game-container {
+  background: rgba(20, 20, 20, 0.95);
+  box-shadow: 0 10px 40px rgba(0, 255, 255, 0.2);
+}
+
+.theme-dark .game-header h1 {
+  color: #00BCD4;
+  text-shadow: 0 0 10px rgba(0, 188, 212, 0.5);
+}
+
+.theme-dark .info-item .label,
+.theme-dark .info-item .unit,
+.theme-dark .control-section h3,
+.theme-dark .legend-item span {
+  color: #B0B0B0;
+}
+
+.theme-dark .info-item .value {
+  color: #00BCD4;
+}
+
+.theme-dark .hole {
+  background: linear-gradient(to bottom, #212121 0%, #000000 100%);
+  border: 4px solid #00BCD4;
+  box-shadow: 0 0 15px rgba(0, 188, 212, 0.3);
+}
+
+.theme-dark .mole-appear {
+  animation: molePopUpDark 0.3s ease-out;
+}
+
+.theme-dark .mole-disappear {
+  animation: molePopDownDark 0.3s ease-in;
+}
+
+@keyframes molePopUpDark {
+  0% { transform: translateY(100%) scale(0.5); opacity: 0; }
+  50% { transform: translateY(-10%) scale(1.1); }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes molePopDownDark {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(100%) scale(0.5); opacity: 0; }
+}
+
+.theme-dark .difficulty-btn,
+.theme-dark .grid-btn,
+.theme-dark .theme-btn {
+  background: #1A1A1A;
+  border-color: #00BCD4;
+  color: #B0B0B0;
+}
+
+.theme-dark .difficulty-btn:hover,
+.theme-dark .grid-btn:hover,
+.theme-dark .theme-btn:hover {
+  background: #2A2A2A;
+}
+
+.theme-dark .difficulty-btn.active,
+.theme-dark .grid-btn.active,
+.theme-dark .theme-btn.active {
+  background: #00BCD4;
+  color: black;
+}
+
+/* 通用样式 */
+.game-container {
+  max-width: 900px;
+  width: 100%;
+  border-radius: 20px;
+  padding: 30px;
+  margin: 20px;
+}
+
+.game-header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.game-header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+  font-weight: bold;
+}
+
+.game-info {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+}
+
+.info-item .label,
+.info-item .unit {
+  color: #666;
+  font-weight: 500;
+}
+
+.info-item .value {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #E91E63;
+  min-width: 50px;
+}
+
+.game-main {
+  display: flex;
+  gap: 30px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.game-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 250px;
+}
+
+.control-section {
+  background: rgba(255, 255, 255, 0.5);
+  padding: 15px;
+  border-radius: 12px;
+}
+
+.control-section h3 {
+  font-size: 1rem;
+  margin-bottom: 12px;
+  color: #333;
+  font-weight: 600;
+}
+
+.difficulty-options,
+.grid-options,
+.theme-options {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.difficulty-btn,
+.grid-btn,
+.theme-btn {
+  padding: 8px 16px;
+  border: 2px solid #4CAF50;
+  background: white;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+.difficulty-btn:hover,
+.grid-btn:hover,
+.theme-btn:hover {
+  background: #E8F5E9;
+  transform: translateY(-2px);
+}
+
+.difficulty-btn.active,
+.grid-btn.active,
+.theme-btn.active {
+  background: #4CAF50;
+  color: white;
+  transform: scale(1.05);
+}
+
+.game-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.action-btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.action-btn.primary {
+  background: linear-gradient(135deg, #E91E63 0%, #F44336 100%);
+  color: white;
+}
+
+.action-btn.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 20px rgba(233, 30, 99, 0.4);
+}
+
+.action-btn.secondary {
+  background: linear-gradient(135deg, #9E9E9E 0%, #757575 100%);
+  color: white;
+}
+
+.action-btn.secondary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 20px rgba(158, 158, 158, 0.4);
+}
+
+.action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.game-board {
+  display: grid;
+  gap: 15px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 15px;
+}
+
+.game-board.grid-3x3 {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+}
+
+.game-board.grid-4x4 {
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+}
+
+.hole {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.hole:hover {
+  transform: scale(1.05);
+}
+
+.hole:active {
+  transform: scale(0.95);
+}
+
+.hole-inner {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+
+.mole {
+  position: absolute;
+  bottom: -100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  height: 80%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  transition: bottom 0.1s ease;
+}
+
+.mole.normal {
+  background: linear-gradient(135deg, #8D6E63 0%, #6D4C41 100%);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.mole.bomb {
+  background: linear-gradient(135deg, #F44336 0%, #D32F2F 100%);
+  box-shadow: 0 5px 15px rgba(244, 67, 54, 0.5);
+  animation: bombPulse 0.5s ease-in-out infinite;
+}
+
+.mole.gold {
+  background: linear-gradient(135deg, #FFD700 0%, #FFA000 100%);
+  box-shadow: 0 5px 15px rgba(255, 215, 0, 0.5);
+  animation: goldGlow 0.8s ease-in-out infinite;
+}
+
+@keyframes bombPulse {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.05); }
+}
+
+@keyframes goldGlow {
+  0%, 100% { box-shadow: 0 5px 15px rgba(255, 215, 0, 0.5); }
+  50% { box-shadow: 0 5px 25px rgba(255, 215, 0, 0.8); }
+}
+
+.mole.visible {
+  bottom: 10%;
+}
+
+.score-popup {
+  position: absolute;
+  font-size: 1.5rem;
+  font-weight: bold;
+  pointer-events: none;
+  animation: scoreFloat 0.8s ease-out forwards;
+  z-index: 100;
+}
+
+.score-popup.positive {
+  color: #4CAF50;
+}
+
+.score-popup.negative {
+  color: #F44336;
+}
+
+.score-popup.bonus {
+  color: #FFD700;
+  text-shadow: 0 0 5px rgba(255, 215, 0, 0.8);
+}
+
+@keyframes scoreFloat {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-50px) scale(1.5); }
+}
+
+.game-footer {
+  margin-top: 25px;
+  text-align: center;
+}
+
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.legend-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.legend-icon.mole {
+  background: linear-gradient(135deg, #8D6E63 0%, #6D4C41 100%);
+}
+
+.legend-icon.bomb {
+  background: linear-gradient(135deg, #F44336 0%, #D32F2F 100%);
+}
+
+.legend-icon.gold {
+  background: linear-gradient(135deg, #FFD700 0%, #FFA000 100%);
+}
+
+/* 游戏结束弹窗 */
+.game-over-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.game-over-modal.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-content {
+  background: white;
+  padding: 40px;
+  border-radius: 20px;
+  text-align: center;
+  max-width: 400px;
+  width: 90%;
+  transform: scale(0.8);
+  transition: transform 0.3s ease;
+}
+
+.game-over-modal.visible .modal-content {
+  transform: scale(1);
+}
+
+.modal-content h2 {
+  font-size: 2rem;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.modal-info {
+  margin-bottom: 25px;
+}
+
+.modal-info p {
+  font-size: 1.3rem;
+  margin-bottom: 10px;
+  color: #666;
+}
+
+.modal-info p span {
+  font-weight: bold;
+  color: #E91E63;
+  font-size: 1.5rem;
+}
+
+.new-high-score {
+  color: #FFD700 !important;
+  font-weight: bold;
+  text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+  display: none;
+}
+
+.new-high-score.visible {
+  display: block;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .game-container {
+    padding: 20px;
+    margin: 10px;
+  }
+
+  .game-header h1 {
+    font-size: 2rem;
+  }
+
+  .game-info {
+    gap: 15px;
+  }
+
+  .info-item {
+    font-size: 0.9rem;
+  }
+
+  .info-item .value {
+    font-size: 1.4rem;
+  }
+
+  .game-main {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .game-controls {
+    min-width: auto;
+    width: 100%;
+  }
+
+  .hole {
+    width: 80px;
+    height: 80px;
+  }
+
+  .mole {
+    font-size: 2rem;
+  }
+
+  .legend {
+    gap: 15px;
+  }
+
+  .legend-item {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .hole {
+    width: 70px;
+    height: 70px;
+  }
+
+  .game-board {
+    gap: 10px;
+    padding: 15px;
+  }
+
+  .info-item .value {
+    font-size: 1.2rem;
+  }
+}
