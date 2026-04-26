@@ -12,13 +12,35 @@
  */
 
 /**
+ * 动画和时间配置
+ */
+const ANIMATION_CONFIG = {
+  appearDuration: 300,
+  disappearDuration: 300,
+  clickGracePeriod: 150,
+  extraClickWindow: 100
+};
+
+/**
  * 难度配置
- * @type {Record<Difficulty, { stayTime: number, interval: number }>}
+ * @type {Record<Difficulty, { stayTime: number, interval: number, effectiveVisibleTime: number }>}
  */
 const DIFFICULTY_CONFIG = {
-  easy: { stayTime: 1200, interval: 1000 },
-  normal: { stayTime: 1000, interval: 800 },
-  hard: { stayTime: 700, interval: 500 }
+  easy: { 
+    stayTime: 1200, 
+    interval: 1000,
+    effectiveVisibleTime: 1200 + ANIMATION_CONFIG.extraClickWindow
+  },
+  normal: { 
+    stayTime: 1000, 
+    interval: 800,
+    effectiveVisibleTime: 1000 + ANIMATION_CONFIG.extraClickWindow
+  },
+  hard: { 
+    stayTime: 700, 
+    interval: 500,
+    effectiveVisibleTime: 700 + ANIMATION_CONFIG.extraClickWindow
+  }
 };
 
 /**
@@ -40,6 +62,21 @@ const MOLE_PROBABILITIES = {
   bomb: 0.15,
   gold: 0.15
 };
+
+/**
+ * @typedef {'appearing' | 'visible' | 'disappearing' | 'hit'} MoleState
+ */
+
+/**
+ * 地鼠信息
+ * @typedef {Object} MoleInfo
+ * @property {number} index
+ * @property {MoleType} type
+ * @property {MoleState} state
+ * @property {number} appearTime - 出现时间戳
+ * @property {number} clickableUntil - 可点击截止时间戳
+ * @property {number | null} timeoutId
+ */
 
 /**
  * 游戏状态类
@@ -66,12 +103,8 @@ class GameState {
     this.timerInterval = null;
     /** @type {number | null} */
     this.moleInterval = null;
-    /** @type {Map<number, number>} */
-    this.moleTimeouts = new Map();
-    /** @type {number | null} */
-    this.activeMoleIndex = null;
-    /** @type {MoleType | null} */
-    this.activeMoleType = null;
+    /** @type {Map<number, MoleInfo>} */
+    this.activeMoles = new Map();
   }
 
   /**
@@ -83,9 +116,8 @@ class GameState {
     this.combo = 0;
     this.isPlaying = false;
     this.isPaused = false;
-    this.activeMoleIndex = null;
-    this.activeMoleType = null;
     this.clearAllTimeouts();
+    this.activeMoles.clear();
   }
 
   /**
@@ -100,10 +132,114 @@ class GameState {
       clearInterval(this.moleInterval);
       this.moleInterval = null;
     }
-    this.moleTimeouts.forEach((timeoutId) => {
-      clearTimeout(timeoutId);
+    this.activeMoles.forEach((mole) => {
+      if (mole.timeoutId !== null) {
+        clearTimeout(mole.timeoutId);
+      }
     });
-    this.moleTimeouts.clear();
+  }
+
+  /**
+   * 添加地鼠
+   * @param {number} index
+   * @param {MoleType} type
+   * @param {number} effectiveVisibleTime
+   */
+  addMole(index, type, effectiveVisibleTime) {
+    const now = Date.now();
+    /** @type {MoleInfo} */
+    const moleInfo = {
+      index,
+      type,
+      state: 'appearing',
+      appearTime: now,
+      clickableUntil: now + effectiveVisibleTime + ANIMATION_CONFIG.appearDuration,
+      timeoutId: null
+    };
+    this.activeMoles.set(index, moleInfo);
+    return moleInfo;
+  }
+
+  /**
+   * 获取可点击的地鼠
+   * @param {number} index
+   * @returns {MoleInfo | null}
+   */
+  getClickableMole(index) {
+    const mole = this.activeMoles.get(index);
+    if (!mole) return null;
+    
+    const now = Date.now();
+    // 地鼠在可点击时间范围内，且状态不是已击中
+    if (now <= mole.clickableUntil && mole.state !== 'hit') {
+      return mole;
+    }
+    return null;
+  }
+
+  /**
+   * 标记地鼠为已击中
+   * @param {number} index
+   */
+  markMoleAsHit(index) {
+    const mole = this.activeMoles.get(index);
+    if (mole) {
+      mole.state = 'hit';
+      if (mole.timeoutId !== null) {
+        clearTimeout(mole.timeoutId);
+        mole.timeoutId = null;
+      }
+    }
+  }
+
+  /**
+   * 开始地鼠消失过程
+   * @param {number} index
+   */
+  startMoleDisappearing(index) {
+    const mole = this.activeMoles.get(index);
+    if (mole && mole.state !== 'hit') {
+      mole.state = 'disappearing';
+    }
+  }
+
+  /**
+   * 移除地鼠
+   * @param {number} index
+   */
+  removeMole(index) {
+    const mole = this.activeMoles.get(index);
+    if (mole && mole.timeoutId !== null) {
+      clearTimeout(mole.timeoutId);
+    }
+    this.activeMoles.delete(index);
+  }
+
+  /**
+   * 获取当前主要地鼠（用于兼容旧逻辑）
+   * @returns {MoleInfo | null}
+   */
+  getPrimaryMole() {
+    // 优先返回 visible 状态的地鼠，然后是 appearing，最后是 disappearing
+    let primary = null;
+    let bestPriority = 3; // disappearing priority
+    
+    const priorities = {
+      'visible': 1,
+      'appearing': 2,
+      'disappearing': 3,
+      'hit': 4
+    };
+
+    this.activeMoles.forEach((mole) => {
+      const priority = priorities[mole.state] || 5;
+      if (priority < bestPriority) {
+        bestPriority = priority;
+        primary = mole;
+      }
+    });
+    
+    return primary;
   }
 }
 
@@ -435,15 +571,20 @@ class WhackAMoleGame {
       });
     });
 
-    // 游戏板点击事件（使用事件委托）
-    this.ui.elements.gameBoard.addEventListener('click', (e) => {
+    // 游戏板点击事件（使用 mousedown/touchstart 消除延迟）
+    const handleMoleClick = (/** @type {Event} */ e) => {
       const target = /** @type {HTMLElement} */ (e.target);
       const mole = target.closest('.mole');
-      if (mole && mole.classList.contains('visible')) {
+      if (mole) {
         const index = parseInt(mole.getAttribute('data-index') || '-1', 10);
+        // 使用新的可点击判定逻辑，不依赖 visible 类
         this.hitMole(index);
       }
-    });
+    };
+
+    // 使用 mousedown 和 touchstart 替代 click，消除移动端 300ms 延迟
+    this.ui.elements.gameBoard.addEventListener('mousedown', handleMoleClick);
+    this.ui.elements.gameBoard.addEventListener('touchstart', handleMoleClick, { passive: true });
   }
 
   /**
@@ -593,68 +734,84 @@ class WhackAMoleGame {
     if (!this.gameState.isPlaying || this.gameState.isPaused) return;
 
     const totalHoles = this.gameState.gridSize * this.gameState.gridSize;
+    const config = DIFFICULTY_CONFIG[this.gameState.difficulty];
     
-    // 如果当前有活跃地鼠，先隐藏它
-    if (this.gameState.activeMoleIndex !== null) {
-      this.hideMole(this.gameState.activeMoleIndex);
-    }
+    // 处理已存在的地鼠：启动消失动画，但保持可点击一段时间
+    this.gameState.activeMoles.forEach((mole, index) => {
+      if (mole.state !== 'hit') {
+        // 地鼠自然消失，重置连击（如果不是炸弹）
+        if (mole.type !== 'bomb' && mole.state === 'visible') {
+          this.gameState.combo = 0;
+          this.ui.updateDisplay();
+        }
+        this.hideMole(index);
+      }
+    });
 
-    // 随机选择一个洞
+    // 随机选择一个洞（排除已击中的地鼠位置）
     let newIndex;
+    const usedIndices = new Set();
+    this.gameState.activeMoles.forEach((mole, index) => {
+      if (mole.state === 'hit') {
+        usedIndices.add(index);
+      }
+    });
+
     do {
       newIndex = Math.floor(Math.random() * totalHoles);
-    } while (newIndex === this.gameState.activeMoleIndex && totalHoles > 1);
+    } while (usedIndices.has(newIndex) && usedIndices.size < totalHoles);
 
     // 随机选择地鼠类型
     const moleType = this.getRandomMoleType();
 
-    this.gameState.activeMoleIndex = newIndex;
-    this.gameState.activeMoleType = moleType;
+    // 添加地鼠到状态管理
+    const moleInfo = this.gameState.addMole(newIndex, moleType, config.effectiveVisibleTime);
 
     // 显示地鼠
-    this.showMole(newIndex, moleType);
+    this.showMole(newIndex, moleType, moleInfo);
 
-    // 设置地鼠消失定时器
-    const config = DIFFICULTY_CONFIG[this.gameState.difficulty];
+    // 设置地鼠消失定时器（使用 stayTime 作为视觉显示时间）
     const timeoutId = window.setTimeout(() => {
-      if (this.gameState.activeMoleIndex === newIndex) {
+      const mole = this.gameState.activeMoles.get(newIndex);
+      if (mole && mole.state !== 'hit') {
         // 地鼠自然消失，重置连击（如果不是炸弹）
-        if (moleType !== 'bomb') {
+        if (mole.type !== 'bomb' && mole.state === 'visible') {
           this.gameState.combo = 0;
           this.ui.updateDisplay();
         }
         this.hideMole(newIndex);
-        this.gameState.activeMoleIndex = null;
-        this.gameState.activeMoleType = null;
       }
-      this.gameState.moleTimeouts.delete(newIndex);
     }, config.stayTime);
 
-    this.gameState.moleTimeouts.set(newIndex, timeoutId);
+    moleInfo.timeoutId = timeoutId;
   }
 
   /**
    * 显示地鼠
    * @param {number} index
    * @param {MoleType} type
+   * @param {MoleInfo} [moleInfo]
    */
-  showMole(index, type) {
+  showMole(index, type, moleInfo) {
     const moles = this.ui.elements.gameBoard.querySelectorAll('.mole');
     const mole = /** @type {HTMLElement} */ (moles[index]);
     
     if (!mole) return;
 
-    // 设置地鼠类型
-    mole.className = 'mole ' + type;
+    // 立即设置地鼠类型和 visible 类（先于动画）
+    mole.className = 'mole ' + type + ' visible';
     
-    // 添加出现动画
+    // 添加出现动画类
     mole.classList.add('mole-appear');
     
-    // 显示地鼠
+    // 动画完成后更新状态
     setTimeout(() => {
-      mole.classList.add('visible');
       mole.classList.remove('mole-appear');
-    }, 10);
+      // 更新地鼠状态为 visible
+      if (moleInfo) {
+        moleInfo.state = 'visible';
+      }
+    }, ANIMATION_CONFIG.appearDuration);
   }
 
   /**
@@ -665,22 +822,21 @@ class WhackAMoleGame {
     const moles = this.ui.elements.gameBoard.querySelectorAll('.mole');
     const mole = /** @type {HTMLElement} */ (moles[index]);
     
-    if (!mole || !mole.classList.contains('visible')) return;
+    if (!mole) return;
+
+    // 更新地鼠状态为 disappearing（但仍可点击一段时间）
+    this.gameState.startMoleDisappearing(index);
 
     // 添加消失动画
     mole.classList.add('mole-disappear');
     
+    // 延迟完全隐藏，确保消失动画期间仍有视觉效果
     setTimeout(() => {
-      mole.classList.remove('visible', 'mole-disappear');
+      mole.classList.remove('visible', 'mole-disappear', 'mole-appear');
       mole.className = 'mole';
-    }, 300);
-
-    // 清除定时器
-    const timeoutId = this.gameState.moleTimeouts.get(index);
-    if (timeoutId) {
-      clearTimeout(timeoutId);
-      this.gameState.moleTimeouts.delete(index);
-    }
+      // 动画完成后才从状态中移除
+      this.gameState.removeMole(index);
+    }, ANIMATION_CONFIG.disappearDuration);
   }
 
   /**
@@ -692,8 +848,8 @@ class WhackAMoleGame {
       mole.classList.remove('visible', 'mole-appear', 'mole-disappear');
       mole.className = 'mole';
     });
-    this.gameState.activeMoleIndex = null;
-    this.gameState.activeMoleType = null;
+    // 清除所有地鼠状态
+    this.gameState.activeMoles.clear();
   }
 
   /**
@@ -702,10 +858,15 @@ class WhackAMoleGame {
    */
   hitMole(index) {
     if (!this.gameState.isPlaying || this.gameState.isPaused) return;
-    if (this.gameState.activeMoleIndex !== index) return;
 
-    const moleType = this.gameState.activeMoleType;
-    if (!moleType) return;
+    // 使用新的可点击判定逻辑
+    const moleInfo = this.gameState.getClickableMole(index);
+    if (!moleInfo) return;
+
+    // 标记地鼠为已击中（防止重复点击）
+    this.gameState.markMoleAsHit(index);
+
+    const moleType = moleInfo.type;
 
     // 获取地鼠元素用于显示分数弹出
     const moles = this.ui.elements.gameBoard.querySelectorAll('.mole');
@@ -738,10 +899,13 @@ class WhackAMoleGame {
     // 更新显示
     this.ui.updateDisplay();
 
-    // 隐藏地鼠
-    this.hideMole(index);
-    this.gameState.activeMoleIndex = null;
-    this.gameState.activeMoleType = null;
+    // 立即隐藏地鼠（视觉上）
+    const molesAll = this.ui.elements.gameBoard.querySelectorAll('.mole');
+    const moleElement = /** @type {HTMLElement} */ (molesAll[index]);
+    if (moleElement) {
+      moleElement.classList.remove('visible', 'mole-appear', 'mole-disappear');
+      moleElement.className = 'mole';
+    }
   }
 }
 
